@@ -1,0 +1,176 @@
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(135deg, #0a2342 0%, #1a1a2e 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+nav {
+  width: 90vw; /* Ocupa toda a largura da tela */
+  max-width: none; /* Remove limite máximo */
+  display: flex;
+  justify-content: space-between; /* Elementos nos extremos */
+  align-items: center;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+  margin-top: 2rem;
+}
+
+nav button {
+  background: #123386;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+nav button:hover {
+  background: #06438d;
+}
+
+nav img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #1a1a2e;
+}
+
+section {
+  width: 80vw;
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap; /* Permite quebra de linha */
+
+  align-items: flex-start; /* Alinha à esquerda */
+  gap: 2rem; /* Espaço entre os cards */
+  margin-top: 3rem;
+}
+
+section div {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(10, 35, 66, 0.37);
+
+  padding: 2rem;
+  width: calc(25% - 2rem); /* 4 cards por linha, considerando gap */
+  min-width: 220px; /* Evita ficar muito pequeno em telas pequenas */
+  max-width: 350px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+
+section div img {
+  width: 35px;
+  height: 35px;
+  margin-top: 1rem;
+  cursor: pointer;
+  border-radius: 50%;
+
+  transition: filter 0.2s, transform 0.2s;
+}
+
+section div img:hover {
+  filter: none;
+  transform: scale(1.15) rotate(-10deg);
+}
+
+section div img[alt=""]:hover {
+  filter: none;
+  transform: scale(1.15) rotate(10deg);
+  background: #123386;
+}
+
+section p {
+  color: #f5f6fa;
+  font-size: 1.1rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+h3 {
+  color: #f5f6fa;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem; /* Menor */
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 1.4rem; /* Menor distância do conteúdo */
+  padding: 0;
+  margin-bottom: 0.6rem;
+  height: 2rem; /* Altura mínima possível */
+  min-height: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+/* Container do perfil */
+.perfil-container {
+  position: relative;
+  display: inline-block;
+}
+
+/* Imagem de perfil */
+#perfilImg {
+  cursor: pointer;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  transition: box-shadow 0.2s;
+}
+#perfilImg:hover,
+#perfilImg:focus {
+  box-shadow: 0 0 0 3px #1f08a144;
+}
+
+/* Dropdown do perfil */
+#perfilMenu {
+  display: none;
+  position: absolute;
+  right: 0;
+  background: #131a57;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  min-width: 120px;
+  margin-top: 8px;
+  padding: 0;
+}
+
+/* Botão de logout no dropdown */
+#logoutBtn {
+  padding: 10px 20px;
+  width: 100%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #ffffff;
+  font-weight: bold;
+  border-radius: 4px;
+  transition: background 0.2s, color 0.2s;
+}
+
+#logoutBtn:hover,
+#logoutBtn:focus {
+  background: #061c64;
+  color: #ffffff;
+}

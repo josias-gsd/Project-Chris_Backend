@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="login.css" />
+    <title>Login</title>
+  </head>
+  <body>
+    <form action="" id="formLogin">
+      <h2>Login</h2>
+      <input type="email" name="email" id="" placeholder="Email" />
+      <input type="password" name="password" id="" placeholder="Password" />
+      <button type="submit">Logar</button>
+    </form>
+  </body>
+  <script>
+    document.getElementById("formLogin").onsubmit = async function (e) {
+      e.preventDefault();
+
+      const userData = e.target;
+
+      const userDB = {
+        email: userData.email.value,
+        password: userData.password.value,
+      };
+
+      const response = await fetch("http://localhost:5000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userDB),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.token) {
+        localStorage.setItem("token", data.token);
+        window.location.href = "dashboard.html";
+      } else {
+        alert("Erro ao Logar o Usuário");
+      }
+    };
+  </script>
+</html>

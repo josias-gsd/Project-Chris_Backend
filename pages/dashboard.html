@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <title>Dashboard</title>
+  </head>
+  <body>
+    <nav>
+      <a href="index..html">
+        <button type="button">Criar</button>
+      </a>
+      <div class="perfil-container">
+        <img src="OIP.jpeg" alt="perfil" id="perfilImg" />
+        <div id="perfilMenu">
+          <button id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </nav>
+    <section></section>
+  </body>
+  <script>
+    const token = localStorage.getItem("token");
+    async function data() {
+      const id = document.getElementById("idNota");
+
+      const note = await fetch("http://localhost:5000/ver", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      })
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error("erro ao buscar usuarios");
+          }
+          return res.json();
+        })
+        .then((notas) => {
+          const section = document.querySelector("section");
+          section.innerHTML = "";
+          notas.forEach((nota) => {
+            const div = document.createElement("div");
+            div.innerHTML = `<h3>${nota.title}</h3>
+            <p>${nota.content}</p>
+            <div class="card-actions">
+            <img src="OIP (1).jpeg" alt="" onclick="deletar('${nota.id}')" />
+            <a href="index..html?id=${nota.id}" target="_blank">
+             <img src="7762741.png" alt="editar" />
+            <a/>
+            </div>`;
+            document.querySelector("section").appendChild(div);
+          });
+        });
+    }
+
+    async function deletar(id) {
+      await fetch(`http://localhost:5000/deletar/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      data();
+    }
+    async function editar(id) {
+      // Busca a nota atual
+      console.log(id, `s${id}`, "ooooooi");
+      const res = await fetch(`http://localhost:5000/ver/${id}`);
+      const nota = await res.json();
+
+      const novoTitulo = prompt("Editar título:", nota.title);
+      const novoConteudo = prompt("Editar conteúdo:", nota.content);
+
+      if (novoTitulo !== null && novoConteudo !== null) {
+        await fetch(`http://localhost:5000/atualizar/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: novoTitulo,
+            content: novoConteudo,
+          }),
+        });
+        data(); // Atualiza os cards
+      }
+    }
+    data();
+  </script>
+  <!-- Dropdown de perfil -->
+  <script>
+    const perfilImg = document.getElementById("perfilImg");
+    const perfilMenu = document.getElementById("perfilMenu");
+    perfilImg.onclick = function () {
+      perfilMenu.style.display =
+        perfilMenu.style.display === "block" ? "none" : "block";
+    };
+    // Fecha o menu se clicar fora
+    window.onclick = function (e) {
+      if (!perfilImg.contains(e.target) && !perfilMenu.contains(e.target)) {
+        perfilMenu.style.display = "none";
+      }
+    };
+    // Logout
+    document.getElementById("logoutBtn").onclick = function () {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    };
+  </script>
+</html>

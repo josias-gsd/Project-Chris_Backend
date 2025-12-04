@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="index.css" />
+    <title>Nota</title>
+  </head>
+  <body>
+    <form id="notaFormulario">
+      <fieldset>
+        <h1>Meu Bloco de Notas📝</h1>
+        <input type="text" name="titulo" id="" placeholder="Título" />
+        <textarea
+          name="contexto"
+          id=""
+          cols="30"
+          rows="10"
+          placeholder="Escreva aqui..."
+        ></textarea>
+      </fieldset>
+      <button type="submit">Salvar</button>
+    </form>
+  </body>
+
+  <script>
+    try {
+      document.getElementById("notaFormulario").onsubmit = async function (e) {
+        e.preventDefault();
+
+        const dados = e.target;
+
+        const data = {
+          title: dados.titulo.value,
+          content: dados.contexto.value,
+        };
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+        const url = id
+          ? `http://localhost:5000/atualizar/${id}`
+          : "http://localhost:5000/criar";
+        const method = id ? "PUT" : "POST";
+        const token = localStorage.getItem("token");
+        const res = await fetch(url, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (res.ok) {
+          const text = document.querySelector("input");
+          const textarea = document.querySelector("textarea");
+          text.value = "";
+          textarea.value = "";
+          alert(
+            id ? "Nota Actualizada com Sucesso" : "Nota Criada com Sucesso"
+          );
+          window.location.href = "dashboard.html";
+        } else {
+          alert("Erro,a nota não foi salva!");
+        }
+      };
+    } catch (error) {
+      console.log(error);
+    }
+    window.onload = async function () {
+      const params = new URLSearchParams(window.location.search);
+      const token = localStorage.getItem("token");
+      const id = params.get("id");
+      if (id) {
+        const res = await fetch(`http://localhost:5000/ver/${id}`, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (res.ok) {
+          const nota = await res.json();
+          document.querySelector("input").value = nota.title;
+          document.querySelector("textarea").value = nota.content;
+        }
+      }
+    };
+  </script>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="cadastrar.css" />
+    <title>Cadastro</title>
+  </head>
+  <body>
+    <form action="" id="formCadastro">
+      <h2>Cadastrar</h2>
+      <input type="text" name="nome" id="" placeholder="Nome" />
+      <input type="email" name="email" id="" placeholder="Email" />
+      <input type="password" name="password" id="" placeholder="Password" />
+      <button type="submit">Cadastrar</button>
+    </form>
+  </body>
+  <script>
+    try {
+      document.getElementById("formCadastro").onsubmit = async function (e) {
+        e.preventDefault();
+
+        const dataUser = e.target;
+
+        const data = {
+          name: dataUser.nome.value,
+          email: dataUser.email.value,
+          password: dataUser.password.value,
+        };
+
+        const conection = await fetch("http://localhost:5000/cadastrar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        alert(
+          conection.ok
+            ? "Usuário Cadastrado com Sucesso!"
+            : "Erro ao cadastrar o Usuário"
+        );
+      };
+    } catch (error) {
+      console.log("Erro ao enviar o formulário");
+    }
+  </script>
+</html>
