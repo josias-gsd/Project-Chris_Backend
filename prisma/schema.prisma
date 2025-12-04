@@ -13,7 +13,7 @@ generator client {
 
 datasource db {
   provider = "mongodb"  // ou "mysql", "sqlite" dependendo do banco de dados
-  url:process.env.DATABASE_URL, // A URL do banco está no .env
+   
 }
 
 
