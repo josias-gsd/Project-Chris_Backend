@@ -7,28 +7,35 @@
 // Define a fonte de dados (banco de dados)
 
 // Define o gerador Prisma Client
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
 generator client {
   provider = "prisma-client-js"
 }
 
-datasource db {
-  provider = "mongodb"  // ou "mysql", "sqlite" dependendo do banco de dados
-   
-}
 
 
 model User {
    id       String   @id @default(auto()) @map("_id") @db.ObjectId// Chave primária com autoincremento
    name    String
    email    String   @unique
-   password String
-   notes    Note[]// Relacionamento 1:N com o modelo Note
+   nif    String   @unique
+   contacto   Int
+   password String?
+   descricao String
+   regime String
+
+ //  notes    Note[]// Relacionamento 1:N com o modelo Note
 }
 
-model Note {
+/*model Note {
   id       String   @id @default(auto()) @map("_id") @db.ObjectId// Chave primária
   title    String
   content  String
   userId   String   @db.ObjectId
   user     User     @relation(fields: [userId], references: [id])// Relacionamento com User
 }
+*/

@@ -12,7 +12,7 @@ router.post("/login", async (req, res) => {
     const user = req.body;
     console.log(user);
     const userDB = await prisma.user.findUnique({
-      where: { email: user.email },
+      where: { nif: user.nif },
     });
 
     if (!userDB) {
@@ -45,7 +45,11 @@ router.post("/cadastrar", async (req, res) => {
       data: {
         name: user.name,
         email: user.email,
+        nif: user.nif,
+        contacto: user.contacto,
         password: hashPassword,
+        descricao: user.descricao,
+        regime: user.regime,
       },
     });
     res.status(200).json(userDB);
