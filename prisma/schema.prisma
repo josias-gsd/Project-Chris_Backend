@@ -21,10 +21,11 @@ generator client {
 model User {
    id       String   @id @default(auto()) @map("_id") @db.ObjectId// Chave primária com autoincremento
    name    String
-   email    String   @unique
-   nif    String   @unique
-   contacto   Int
+   email    String   @unique 
    password String?
+   nif    String   @unique
+   contacto  String
+   serie String
    descricao String
    regime String
 

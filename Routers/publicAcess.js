@@ -29,6 +29,7 @@ router.post("/login", async (req, res) => {
       expiresIn: "48h",
     });
     res.status(200).json({ token });
+    console.log(token, userDB);
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: "Erro no Servidor" });
@@ -45,13 +46,15 @@ router.post("/cadastrar", async (req, res) => {
       data: {
         name: user.name,
         email: user.email,
+        password: hashPassword,
         nif: user.nif,
         contacto: user.contacto,
-        password: hashPassword,
+        serie: user.serie,
         descricao: user.descricao,
         regime: user.regime,
       },
     });
+    console.log("po", userDB);
     res.status(200).json(userDB);
   } catch (error) {
     console.log(error);
