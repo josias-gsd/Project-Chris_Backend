@@ -28,7 +28,8 @@ router.post("/login", async (req, res) => {
     const token = jwt.sign({ id: userDB.id }, JWT_SECRET, {
       expiresIn: "48h",
     });
-    res.status(200).json({ token });
+    res.status(200).json(token);
+    console.log("entrou viu");
     console.log(token, userDB);
   } catch (error) {
     console.log(error);

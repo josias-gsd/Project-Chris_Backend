@@ -8,14 +8,14 @@ router.post("/criar", async (req, res) => {
   try {
     const data = req.body;
     console.log("entrou criar");
-    const noteDB = await prisma.note.create({
+    const userDB = await prisma.user.create({
       data: {
         title: data.title,
         content: data.content,
         userId: req.userID,
       },
     });
-    res.status(200).json(noteDB);
+    res.status(200).json(userDB);
   } catch (error) {
     res.status(500).json({ message: "Erro no Servidor" });
   }
@@ -24,11 +24,11 @@ router.post("/criar", async (req, res) => {
 router.get("/ver", async (req, res) => {
   console.log("entrou no ver");
   try {
-    const notes = await prisma.note.findMany({
+    const users = await prisma.user.findUnique({
       where: { userId: req.userID }, // req.userID vem do middleware de autenticação
     });
     console.log("entrou findmany");
-    res.status(200).json(notes);
+    res.status(200).json(users);
   } catch (error) {
     res.status(500).json({ message: "Erro no Servidor!" });
   }
@@ -36,10 +36,10 @@ router.get("/ver", async (req, res) => {
 router.get("/ver/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const notes = await prisma.note.findUnique({
+    const users = await prisma.user.findUnique({
       where: { id },
     });
-    res.status(200).json(notes);
+    res.status(200).json(users);
   } catch (error) {
     res.status(500).json({ message: "Erro no Servidor!" });
   }
@@ -48,7 +48,7 @@ router.delete("/deletar/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    await prisma.note.delete({
+    await prisma.user.delete({
       where: { id },
     });
 

@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 const JWT_SECRET = process.env.JWT_SECRET;
 const auth = (req, res, next) => {
   const token = req.headers.authorization;
-  console.log(token);
+  console.log("aqui esta o token:", token);
   if (!token || token === "Bearer null") {
     console.log("entrou no auth");
     return res.status(400).json({ message: "Acesso Negado" });
