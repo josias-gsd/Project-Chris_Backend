@@ -23,9 +23,11 @@ router.post("/criar", async (req, res) => {
 
 router.get("/ver", async (req, res) => {
   console.log("entrou no ver");
+  console.log("req.userID =", req.userID);
+  console.log("tipo =", typeof req.userID);
   try {
     const users = await prisma.user.findUnique({
-      where: { userId: req.userID }, // req.userID vem do middleware de autenticação
+      where: { id: req.userID }, // req.userID vem do middleware de autenticação
     });
     console.log("entrou findmany");
     res.status(200).json(users);

@@ -3,6 +3,8 @@ import PublicAcess from "./Routers/publicAcess.js";
 import Auth from "./middlewares/autenticar.js";
 import PrivateAcess from "./Routers/privateAcess.js";
 import cors from "cors";
+import dotenv from "dotenv";
+dotenv.config();
 
 const app = express();
 app.use(cors());
