@@ -29,14 +29,14 @@ model User {
    descricao String
    regime String
 
- //  notes    Note[]// Relacionamento 1:N com o modelo Note
+   factura    Factura[]// Relacionamento 1:N com o modelo Note
 }
 
-/*model Note {
+model Factura {
   id       String   @id @default(auto()) @map("_id") @db.ObjectId// Chave primária
-  title    String
-  content  String
+date DateTime @default(now())
+  numero  String
+  total  String
   userId   String   @db.ObjectId
   user     User     @relation(fields: [userId], references: [id])// Relacionamento com User
 }
-*/

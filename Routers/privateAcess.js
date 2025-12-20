@@ -1,80 +1,112 @@
 import express from "express";
 import { PrismaClient } from "@prisma/client";
-
+import { ObjectId } from "bson";
 const router = express.Router();
 const prisma = new PrismaClient();
 
 router.post("/criar", async (req, res) => {
+  console.log("entrou criar");
+
   try {
     const data = req.body;
-    console.log("entrou criar");
-    const userDB = await prisma.user.create({
+    console.log("req.userID =", req.userID);
+    const factura = await prisma.factura.create({
       data: {
-        title: data.title,
-        content: data.content,
-        userId: req.userID,
+        numero: data.numero,
+        total: data.total,
+        userId: new ObjectId(req.userID), // 🔥 AQUI ESTÁ A CORREÇÃO
       },
     });
-    res.status(200).json(userDB);
+
+    res.status(201).json(factura);
   } catch (error) {
-    res.status(500).json({ message: "Erro no Servidor" });
+    console.error(error);
+    res.status(500).json({ message: "Erro no Servidor", error });
   }
 });
 
 router.get("/ver", async (req, res) => {
   console.log("entrou no ver");
-  console.log("req.userID =", req.userID);
-  console.log("tipo =", typeof req.userID);
-  try {
-    const users = await prisma.user.findUnique({
-      where: { id: req.userID }, // req.userID vem do middleware de autenticação
-    });
-    console.log("entrou findmany");
-    res.status(200).json(users);
-  } catch (error) {
-    res.status(500).json({ message: "Erro no Servidor!" });
-  }
-});
-router.get("/ver/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const users = await prisma.user.findUnique({
-      where: { id },
-    });
-    res.status(200).json(users);
-  } catch (error) {
-    res.status(500).json({ message: "Erro no Servidor!" });
-  }
-});
-router.delete("/deletar/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
 
-    await prisma.user.delete({
-      where: { id },
-    });
-
-    alert("Nota deletada com sucesso!");
-  } catch (erro) {
-    res.status(500).json({ message: "erro no servidor" });
-  }
-});
-
-router.put("/atualizar/:id", async (req, res) => {
   try {
-    const { title, content } = req.body;
-    const { id } = req.params;
-
-    await prisma.note.update({
-      where: { id },
-      data: {
-        title,
-        content,
+    console.log("req.userID =", req.userID);
+    const facturas = await prisma.factura.findMany({
+      where: {
+        userId: new ObjectId(req.userID),
       },
     });
-    res.status(200).json({ message: "Alteração feita com Sucesso!" });
+    res.status(200).json(facturas);
   } catch (error) {
-    res.status(500).json({ message: "Erro no Servidor" });
+    console.error(error);
+    res.status(500).json({ message: "Erro no servidor" });
+  }
+});
+
+router.get("/ver/:id", async (req, res) => {
+  console.log("entrou ver id");
+  try {
+    const { id } = req.params;
+    const users = await prisma.factura.findUnique({
+      where: {
+        id: new ObjectId(id), // 🔥 conversão correta
+      },
+    });
+    res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Erro no Servidor!" });
+  }
+});
+router.get("/eu", async (req, res) => {
+  console.log("entrou /eu");
+  console.log("req.userID =", req.userID);
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: {
+        id: req.userID, // 🔥 vem do middleware
+      },
+    });
+
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ message: "Erro no Servidor!" });
+  }
+});
+// ELIMINAR
+router.delete("/deletar/:id", async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    await prisma.factura.delete({
+      where: {
+        id,
+      },
+    });
+
+    res.json({ message: "Factura eliminada com sucesso" });
+  } catch (error) {
+    res.status(500).json({ message: "Erro ao eliminar factura" });
+  }
+});
+
+router.put("/actualizar/:id", async (req, res) => {
+  const { id } = req.params;
+  const { numero, total } = req.body;
+
+  try {
+    const factura = await prisma.factura.update({
+      where: {
+        id,
+      },
+      data: {
+        numero,
+        total,
+      },
+    });
+
+    res.json(factura);
+  } catch (error) {
+    res.status(500).json({ message: "Erro ao editar factura" });
   }
 });
 
