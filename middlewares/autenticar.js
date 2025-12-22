@@ -13,6 +13,9 @@ const auth = (req, res, next) => {
     const decoded = jwt.verify(token.replace("Bearer ", ""), JWT_SECRET);
     console.log("token decodificado:", decoded);
     req.userID = decoded.id;
+    console.log("decoded_role:", decoded.role);
+    req.userRole = decoded.role;
+
     next();
   } catch (error) {
     return res.status(500).json({ message: "Erro no Servidor" });

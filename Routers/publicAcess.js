@@ -25,14 +25,36 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ message: "Senha Invalida" });
     }
 
-    const token = jwt.sign({ id: userDB.id }, JWT_SECRET, {
-      expiresIn: "48h",
-    });
+    const token = jwt.sign(
+      {
+        id: userDB.id, // ✅ DO BANCO
+        role: userDB.role, // 🔥 IMPORTANTE
+      },
+      JWT_SECRET,
+      { expiresIn: "2d" }
+    );
+
     console.log("entrou,userId:", userDB.id);
     console.log("entrou, token ai:", { token });
     res.status(200).json(token);
     console.log("entrou viu");
     console.log(token, userDB);
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: "Erro no Servidor" });
+  }
+});
+router.post("/alterar", async (req, res) => {
+  try {
+    //const user = req.body;
+
+    await prisma.user.update({
+      where: { nif: "999" },
+      data: { role: "admin" },
+    });
+    console.log("usuario alterado");
+
+    res.status(200).json({ message: "usuario alterado" });
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: "Erro no Servidor" });
