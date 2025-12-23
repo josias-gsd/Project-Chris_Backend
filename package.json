@@ -9,7 +9,7 @@
     "jsonwebtoken": "^9.0.2",
     "prisma": "^6.19.0",
     "engines": {
-      "node": "14.x"
+      "node": "18.x"
     }
   },
   "name": "projecto_efactura",
