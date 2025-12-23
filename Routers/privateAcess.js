@@ -113,9 +113,12 @@ router.put("/actualizar/:id", async (req, res) => {
 });
 router.post("/enviar", async (req, res) => {
   try {
+    const userId = req.userID;
+
+    // 1️⃣ buscar facturas pendentes
     const facturas = await prisma.factura.findMany({
       where: {
-        userId: req.userID,
+        userId,
         status: "pendente",
       },
     });
@@ -124,21 +127,44 @@ router.post("/enviar", async (req, res) => {
       return res.status(400).json({ message: "Nenhuma factura pendente" });
     }
 
+    // 2️⃣ calcular total REAL
     const totalPeriodo = facturas.reduce((acc, f) => acc + Number(f.total), 0);
 
-    const envio = await prisma.envio.create({
-      data: {
-        userId: req.userID,
-        total: totalPeriodo,
-        facturas: {
-          connect: facturas.map((f) => ({ id: f.id })),
-        },
-      },
+    // 3️⃣ verificar se já existe envio do utilizador
+    const envioExistente = await prisma.envio.findFirst({
+      where: { userId },
     });
 
+    let envio;
+
+    if (envioExistente) {
+      // 🔁 ATUALIZA
+      envio = await prisma.envio.update({
+        where: { id: envioExistente.id },
+        data: {
+          total: totalPeriodo,
+          facturas: {
+            set: facturas.map((f) => ({ id: f.id })),
+          },
+        },
+      });
+    } else {
+      // 🆕 CRIA
+      envio = await prisma.envio.create({
+        data: {
+          userId,
+          total: totalPeriodo,
+          facturas: {
+            connect: facturas.map((f) => ({ id: f.id })),
+          },
+        },
+      });
+    }
+
+    // 4️⃣ atualizar facturas
     await prisma.factura.updateMany({
       where: {
-        userId: req.userID,
+        userId,
         status: "pendente",
       },
       data: {
@@ -147,7 +173,10 @@ router.post("/enviar", async (req, res) => {
       },
     });
 
-    res.json({ message: "Enviado com sucesso", envio });
+    res.json({
+      message: "Envio atualizado com sucesso",
+      envio,
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erro no servidor" });

@@ -64,20 +64,48 @@ router.get("/users", async (req, res) => {
   res.json(users);
 });
 router.get("/envios", async (req, res) => {
-  const envios = await prisma.envio.findMany({
-    include: {
-      user: {
-        select: {
-          name: true,
-          nif: true,
-          email: true,
+  try {
+    const envios = await prisma.envio.findMany({
+      include: {
+        user: {
+          select: {
+            name: true,
+            nif: true,
+            email: true,
+            contacto: true,
+            serie: true,
+            descricao: true,
+          },
+        },
+        facturas: {
+          select: {
+            total: true,
+          },
         },
       },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+      orderBy: { createdAt: "desc" },
+    });
 
-  res.json(envios);
+    // 🔥 recalcular total real
+    const enviosCorrigidos = envios.map((envio) => {
+      const totalReal = envio.facturas.reduce(
+        (acc, f) => acc + Number(f.total),
+        0
+      );
+
+      return {
+        id: envio.id,
+        createdAt: envio.createdAt,
+        user: envio.user,
+        total: totalReal,
+      };
+    });
+
+    res.json(enviosCorrigidos);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erro ao buscar envios" });
+  }
 });
 
 export default router;
