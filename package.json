@@ -1,4 +1,15 @@
 {
+  "name": "projecto_efactura",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@prisma/client": "^6.19.0",
     "bcrypt": "^6.0.0",
@@ -7,23 +18,12 @@
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
-    "prisma": "^6.19.0",
-    "engines": {
-      "node": "18.x"
-    }
+    "prisma": "^6.19.0"
   },
-  "name": "projecto_efactura",
-  "version": "1.0.0",
-  "main": "index.js",
   "devDependencies": {
     "@types/node": "^24.10.1"
   },
-  "scripts": {
-    "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
   "keywords": [],
   "author": "",
-  "license": "ISC",
-  "description": ""
+  "license": "ISC"
 }
