@@ -31,7 +31,7 @@ router.post("/login", async (req, res) => {
         role: userDB.role, // 🔥 IMPORTANTE
       },
       JWT_SECRET,
-      { expiresIn: "2d" }
+      { expiresIn: "30d" }
     );
 
     console.log("entrou,userId:", userDB.id);

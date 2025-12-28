@@ -119,7 +119,6 @@ router.post("/enviar", async (req, res) => {
     const facturas = await prisma.factura.findMany({
       where: {
         userId,
-        status: "pendente",
       },
     });
 
@@ -165,7 +164,6 @@ router.post("/enviar", async (req, res) => {
     await prisma.factura.updateMany({
       where: {
         userId,
-        status: "pendente",
       },
       data: {
         status: "ENVIADA",
