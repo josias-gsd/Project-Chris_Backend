@@ -113,12 +113,15 @@ router.put("/actualizar/:id", async (req, res) => {
 });
 router.post("/enviar", async (req, res) => {
   try {
-    const userId = req.userID;
+    const { month, year } = req.body;
 
-    // 1️⃣ buscar facturas pendentes
+    if (month === undefined || year === undefined) {
+      return res.status(400).json({ message: "Mês e ano obrigatórios" });
+    }
+
     const facturas = await prisma.factura.findMany({
       where: {
-        userId,
+        userId: req.userID,
       },
     });
 
@@ -126,12 +129,15 @@ router.post("/enviar", async (req, res) => {
       return res.status(400).json({ message: "Nenhuma factura pendente" });
     }
 
-    // 2️⃣ calcular total REAL
     const totalPeriodo = facturas.reduce((acc, f) => acc + Number(f.total), 0);
 
-    // 3️⃣ verificar se já existe envio do utilizador
+    // 🔎 procura envio do mês
     const envioExistente = await prisma.envio.findFirst({
-      where: { userId },
+      where: {
+        userId: req.userID,
+        month,
+        year,
+      },
     });
 
     let envio;
@@ -143,7 +149,7 @@ router.post("/enviar", async (req, res) => {
         data: {
           total: totalPeriodo,
           facturas: {
-            set: facturas.map((f) => ({ id: f.id })),
+            connect: facturas.map((f) => ({ id: f.id })),
           },
         },
       });
@@ -151,7 +157,9 @@ router.post("/enviar", async (req, res) => {
       // 🆕 CRIA
       envio = await prisma.envio.create({
         data: {
-          userId,
+          userId: req.userID,
+          month,
+          year,
           total: totalPeriodo,
           facturas: {
             connect: facturas.map((f) => ({ id: f.id })),
@@ -160,10 +168,10 @@ router.post("/enviar", async (req, res) => {
       });
     }
 
-    // 4️⃣ atualizar facturas
+    // marca facturas como enviadas
     await prisma.factura.updateMany({
       where: {
-        userId,
+        id: { in: facturas.map((f) => f.id) },
       },
       data: {
         status: "ENVIADA",
@@ -171,10 +179,7 @@ router.post("/enviar", async (req, res) => {
       },
     });
 
-    res.json({
-      message: "Envio atualizado com sucesso",
-      envio,
-    });
+    res.json({ message: "Envio registado", envio });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Erro no servidor" });
