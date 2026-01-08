@@ -64,30 +64,28 @@ router.get("/users", async (req, res) => {
   res.json(users);
 });
 router.get("/envios", async (req, res) => {
-  const { month, year } = req.query;
+  console.log("mês,ano 2:...");
+  try {
+    let { month, year } = req.query;
 
-  const where = {};
-  if (month !== undefined) where.month = Number(month);
-  if (year !== undefined) where.year = Number(year);
+    console.log("mês,ano 2:", month, year);
+    month = month !== undefined ? Number(month) : new Date().getMonth();
+    year = year !== undefined ? Number(year) : new Date().getFullYear();
 
-  const envios = await prisma.envio.findMany({
-    where,
-    include: {
-      user: {
-        select: {
-          name: true,
-          nif: true,
-          email: true,
-          contacto: true,
-          regime: true,
-          descricao: true,
-        },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-  });
-
-  res.json(envios);
+    if (isNaN(month) || isNaN(year)) {
+      return res.status(400).json({ error: "Mês ou ano inválido" });
+    }
+    console.log("mês,ano:", month, year);
+    const envios = await prisma.envio.findMany({
+      where: { month, year },
+      include: { user: true, facturas: true },
+    });
+    console.log("envios:", envios);
+    return res.json(envios);
+  } catch (err) {
+    console.error("Erro ao buscar envios:", err);
+    return res.status(500).json({ error: "Erro interno ao buscar envios" });
+  }
 });
 
 export default router;

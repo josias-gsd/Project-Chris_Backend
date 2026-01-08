@@ -27,20 +27,35 @@ router.post("/criar", async (req, res) => {
 });
 
 router.get("/ver", async (req, res) => {
-  console.log("entrou no ver");
-
   try {
-    console.log("req.userID =", req.userID);
+    let { month, year } = req.query;
+
+    month = Number(month);
+    year = Number(year);
+
+    if (isNaN(month) || isNaN(year)) {
+      return res.status(400).json({ error: "Mês ou ano inválido" });
+    }
+
+    const start = new Date(year, month, 1);
+    const end = new Date(year, month + 1, 1);
+
     const facturas = await prisma.factura.findMany({
       where: {
         userId: new ObjectId(req.userID),
+        date: {
+          gte: start,
+          lt: end,
+        },
       },
-      orderBy: { date: "desc" },
+      orderBy: { date: "asc" },
     });
-    res.status(200).json(facturas);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Erro no servidor" });
+
+    // ⚠️ SE NÃO TIVER FACTURAS → VEM []
+    return res.json(facturas);
+  } catch (err) {
+    console.error("Erro ao buscar facturas:", err);
+    return res.status(500).json({ error: "Erro interno" });
   }
 });
 
@@ -113,12 +128,16 @@ router.put("/actualizar/:id", async (req, res) => {
 });
 router.post("/enviar", async (req, res) => {
   try {
-    const { month, year } = req.body;
+    let { month, year } = req.body;
 
     if (month === undefined || year === undefined) {
       return res.status(400).json({ message: "Mês e ano obrigatórios" });
     }
 
+    month = Number(month);
+    year = Number(year);
+
+    // 🔎 buscar apenas facturas pendentes
     const facturas = await prisma.factura.findMany({
       where: {
         userId: req.userID,
@@ -149,7 +168,7 @@ router.post("/enviar", async (req, res) => {
         data: {
           total: totalPeriodo,
           facturas: {
-            connect: facturas.map((f) => ({ id: f.id })),
+            set: facturas.map((f) => ({ id: f.id })), // 👈 substitui tudo
           },
         },
       });
@@ -158,9 +177,9 @@ router.post("/enviar", async (req, res) => {
       envio = await prisma.envio.create({
         data: {
           userId: req.userID,
+          total: totalPeriodo,
           month,
           year,
-          total: totalPeriodo,
           facturas: {
             connect: facturas.map((f) => ({ id: f.id })),
           },
@@ -168,7 +187,7 @@ router.post("/enviar", async (req, res) => {
       });
     }
 
-    // marca facturas como enviadas
+    // ✅ marcar facturas como enviadas
     await prisma.factura.updateMany({
       where: {
         id: { in: facturas.map((f) => f.id) },
@@ -179,10 +198,10 @@ router.post("/enviar", async (req, res) => {
       },
     });
 
-    res.json({ message: "Envio registado", envio });
+    return res.json({ message: "Envio registado com sucesso", envio });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Erro no servidor" });
+    console.error("Erro ao enviar:", err);
+    return res.status(500).json({ message: "Erro no servidor" });
   }
 });
 
